@@ -1,0 +1,22 @@
+# the built binary
+/skilling-scheme-batch-milestone-payment
+/skilling-scheme-batch-milestone-payment.exe
+
+# the register — these are somebody's batches, trainee roll numbers and
+# funding position. Never commit them.
+*-data.json
+*-data.json.tmp-*
+batch-reconciliation-*.csv
+evidence-register-*.csv
+payment-register-*.csv
+batch-portfolio.csv
+
+# scratch space for this tool's own test runs
+.tmp/
+
+# editor and OS litter
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/

@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Skilling-Scheme Batch Milestone &amp; Payment Reconciler · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Batch Milestones &amp; Tranches <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your register is stored"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Skilling &amp; vocational training · India</p>
+    <h1>Which tranche is stuck, and on which missing document</h1>
+    <p class="lede">A per-batch milestone and payment reconciler for providers running government-funded skilling batches. Record the evidence you actually hold, the tranche structure from your own sanction order, and every rupee received — and see expected against received, tranche by tranche, with the exact document that is holding each one up.</p>
+    <div class="who">
+      <span class="pill">Project Implementing Agencies &amp; training partners</span>
+      <span class="pill reg">PMKVY / Skill India · state skill missions</span>
+      <span class="pill">Runs on your machine, amounts in whole paise</span>
+    </div>
+  </section>
+
+  <div class="hardnotice" id="not-sdms">
+    <strong>This tool is not SDMS.</strong>
+    <p>It is <strong>not connected</strong> to the Skill India Digital Hub / SDMS, to any state skill-mission MIS, or to any other portal. It holds no portal credentials and makes no outbound network call of any kind. It maintains <strong>your own parallel record</strong>, so you can see which tranche is stuck before the portal tells you. <strong>The portal remains the system of record</strong> for what has been uploaded, approved and released. Nothing here is ever a portal status — only what you recorded.</p>
+  </div>
+
+  <div class="siteline">
+    <div class="field">
+      <label for="batch">Batch <span class="hint">everything below is about this batch</span></label>
+      <select id="batch"></select>
+    </div>
+    <div class="field">
+      <label for="asof">As of <span class="hint">leave at today, or reconcile as at a month end</span></label>
+      <div class="inp"><input type="date" id="asof"></div>
+    </div>
+  </div>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="portfolio" aria-pressed="true">Where is the money stuck?</button>
+    <button type="button" data-tab="reconcile" aria-pressed="false">Batch reconciliation</button>
+    <button type="button" data-tab="evidence" aria-pressed="false">Evidence register</button>
+    <button type="button" data-tab="payments" aria-pressed="false">Payment register</button>
+    <button type="button" data-tab="batches" aria-pressed="false">Batches &amp; trainees</button>
+    <button type="button" data-tab="schemes" aria-pressed="false">Scheme profiles</button>
+    <button type="button" data-tab="data" aria-pressed="false">Data &amp; provider</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── portfolio ───────── -->
+  <section class="card panel" id="panel-portfolio">
+    <h2>Every batch, the ones that need somebody first</h2>
+    <div class="counts" id="pf-counts"></div>
+    <div id="pf-notes"></div>
+    <div class="tablewrap">
+      <table class="breakdown board" id="pf-table">
+        <thead><tr>
+          <th>Batch</th><th>Scheme profile</th><th class="num">Expected</th><th class="num">Received</th>
+          <th class="num">Outstanding</th><th>Stuck on</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="pf-empty" hidden>There are no batches in this file yet. <strong>An empty portfolio is an empty file, not a clean bill of health.</strong> Add a batch under <em>Batches &amp; trainees</em>.</p>
+    <div class="btnrow">
+      <a class="btn ghost" id="pf-export" href="#" download>Download the portfolio sheet (CSV)</a>
+    </div>
+  </section>
+
+  <!-- ───────── reconciliation ───────── -->
+  <section class="card panel" id="panel-reconcile" hidden>
+    <h2>Expected against received, tranche by tranche</h2>
+    <div id="rc-stamp"></div>
+    <div id="rc-problems"></div>
+    <div id="rc-headline"></div>
+    <div id="rc-population"></div>
+    <div class="tablewrap">
+      <table class="breakdown board" id="rc-table">
+        <thead><tr>
+          <th>Tranche</th><th class="num">Share</th><th>Paid on</th><th class="num">Expected</th>
+          <th class="num">Received</th><th class="num">Outstanding</th><th>Status</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div id="rc-detail"></div>
+    <div id="rc-totals"></div>
+    <div class="btnrow">
+      <a class="btn ghost" id="rc-export" href="#" download>Download this reconciliation (CSV)</a>
+    </div>
+    <p class="note">Every figure here is derived from what you recorded. A tranche shown as settled is settled <em>on this tool's figures</em> — it is never a statement that a portal has approved or released anything. Amounts are held as whole paise and shown in rupees.</p>
+  </section>
+
+  <!-- ───────── evidence register ───────── -->
+  <section class="card panel" id="panel-evidence" hidden>
+    <h2>Evidence register <span class="chip append">append-only</span></h2>
+    <p class="note">There is no edit button and no delete button here, by design. A correction is a <strong>new line</strong> that names the line it supersedes and says why; a withdrawal is the same with <em>withdraw</em> ticked. Everything stays visible. The <strong>date on the document</strong> and the <strong>time this line was written</strong> are separate fields, and the second one is stamped by the tool.</p>
+    <form id="ev-form">
+      <div class="row2">
+        <div class="field">
+          <label for="ev-kind">Document kind</label>
+          <select id="ev-kind" required></select>
+        </div>
+        <div class="field">
+          <label for="ev-trainee">Trainee <span class="hint">leave blank for a batch-level document</span></label>
+          <select id="ev-trainee"></select>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="ev-date">Date on the document</label>
+          <div class="inp"><input type="date" id="ev-date"></div>
+        </div>
+        <div class="field">
+          <label for="ev-by">Recorded by <span class="hint">your initials or name</span></label>
+          <div class="inp"><input type="text" id="ev-by" maxlength="60"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="ev-ref">Where the document is kept <span class="hint">a path, a folder, a register page — the document itself is never copied in here</span></label>
+        <div class="inp"><input type="text" id="ev-ref" maxlength="200" placeholder="e.g. Batch file 2026/14, tab 3"></div>
+      </div>
+      <details id="ev-correction">
+        <summary>This is a correction to an earlier line</summary>
+        <div class="row2">
+          <div class="field">
+            <label for="ev-supersedes">Line number it supersedes</label>
+            <div class="inp"><input type="number" id="ev-supersedes" min="1" step="1"></div>
+          </div>
+          <div class="field">
+            <label for="ev-reason">Why <span class="hint">required for a correction</span></label>
+            <div class="inp"><input type="text" id="ev-reason" maxlength="200"></div>
+          </div>
+        </div>
+        <label class="check"><input type="checkbox" id="ev-void"> Withdraw the earlier line rather than replace it</label>
+      </details>
+      <div class="btnrow"><button class="btn primary" type="submit">Append to the evidence register</button></div>
+    </form>
+    <h3 class="sub">Every line, newest first</h3>
+    <div class="tablewrap">
+      <table class="breakdown" id="ev-table">
+        <thead><tr>
+          <th class="num">#</th><th>Document</th><th>Trainee</th><th>Date on it</th>
+          <th>Recorded (UTC)</th><th>Where kept</th><th>Standing</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="ev-empty" hidden>No evidence recorded for this batch yet.</p>
+    <div class="btnrow"><a class="btn ghost" id="ev-export" href="#" download>Download the evidence register (CSV)</a></div>
+  </section>
+
+  <!-- ───────── payment register ───────── -->
+  <section class="card panel" id="panel-payments" hidden>
+    <h2>Payment register <span class="chip append">append-only</span></h2>
+    <p class="note">Money actually received, as it appears on your bank statement. A <strong>negative amount is a recovery</strong>. No balance is stored anywhere: every total in this tool is derived by replaying these lines. A receipt you cannot attribute to a tranche is recorded as exactly that and reported separately — it is never spread across tranches.</p>
+    <form id="pay-form">
+      <div class="row2">
+        <div class="field">
+          <label for="pay-milestone">Tranche <span class="hint">leave blank if you cannot attribute it yet</span></label>
+          <select id="pay-milestone"></select>
+        </div>
+        <div class="field">
+          <label for="pay-amount">Amount received <span class="hint">rupees; a minus sign for a recovery</span></label>
+          <div class="inp has-pre"><span class="pre">₹</span><input type="text" id="pay-amount" inputmode="decimal" placeholder="e.g. 185000.50"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="pay-date">Value date on the advice</label>
+          <div class="inp"><input type="date" id="pay-date"></div>
+        </div>
+        <div class="field">
+          <label for="pay-ref">UTR or advice number</label>
+          <div class="inp"><input type="text" id="pay-ref" maxlength="80"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="pay-by">Recorded by</label>
+        <div class="inp"><input type="text" id="pay-by" maxlength="60"></div>
+      </div>
+      <details id="pay-correction">
+        <summary>This is a correction to an earlier line</summary>
+        <div class="row2">
+          <div class="field">
+            <label for="pay-supersedes">Line number it supersedes</label>
+            <div class="inp"><input type="number" id="pay-supersedes" min="1" step="1"></div>
+          </div>
+          <div class="field">
+            <label for="pay-reason">Why <span class="hint">required for a correction</span></label>
+            <div class="inp"><input type="text" id="pay-reason" maxlength="200"></div>
+          </div>
+        </div>
+        <label class="check"><input type="checkbox" id="pay-void"> Withdraw the earlier line rather than replace it</label>
+      </details>
+      <div class="btnrow"><button class="btn primary" type="submit">Append to the payment register</button></div>
+    </form>
+    <h3 class="sub">Every line, newest first</h3>
+    <div class="tablewrap">
+      <table class="breakdown" id="pay-table">
+        <thead><tr>
+          <th class="num">#</th><th>Tranche</th><th class="num">Amount</th><th>Value date</th>
+          <th>Recorded (UTC)</th><th>Reference</th><th>Standing</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="pay-empty" hidden>No payments recorded for this batch yet. <strong>That is an empty register, not a finding that nothing was paid.</strong></p>
+    <div class="btnrow"><a class="btn ghost" id="pay-export" href="#" download>Download the payment register (CSV)</a></div>
+  </section>
+
+  <!-- ───────── batches & trainees ───────── -->
+  <section class="card panel" id="panel-batches" hidden>
+    <h2>Batches</h2>
+    <form id="batch-form">
+      <div class="row2">
+        <div class="field">
+          <label for="b-id">Batch id <span class="hint">your own batch code; letters, digits and hyphens</span></label>
+          <div class="inp"><input type="text" id="b-id" required maxlength="60"></div>
+        </div>
+        <div class="field">
+          <label for="b-name">Batch name</label>
+          <div class="inp"><input type="text" id="b-name" required maxlength="120"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="b-profile">Scheme profile <span class="hint">a batch with none cannot be reconciled</span></label>
+          <select id="b-profile"></select>
+        </div>
+        <div class="field">
+          <label for="b-role">Job role <span class="hint">as the sanction order names it</span></label>
+          <div class="inp"><input type="text" id="b-role" maxlength="120"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="b-qp">Qualification pack code <span class="hint">as typed; this tool ships no QP list and checks nothing about it</span></label>
+          <div class="inp"><input type="text" id="b-qp" maxlength="60"></div>
+        </div>
+        <div class="field">
+          <label for="b-sanctioned">Sanctioned seats</label>
+          <div class="inp"><input type="number" id="b-sanctioned" min="0" step="1" value="0"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="b-cost">Sanctioned cost <strong>per trainee</strong> <span class="hint">if your order gives a project total, divide it and check the result against the order</span></label>
+          <div class="inp has-pre"><span class="pre">₹</span><input type="text" id="b-cost" inputmode="decimal" placeholder="0.00"></div>
+        </div>
+        <div class="field">
+          <label for="b-costsrc">Where that figure comes from</label>
+          <div class="inp"><input type="text" id="b-costsrc" maxlength="200" placeholder="e.g. sanction order no. … clause …"></div>
+        </div>
+      </div>
+      <label class="check confirm"><input type="checkbox" id="b-costconf"> I have checked this cost against the document named above. <span class="hint">Until this is ticked, every reconciliation for this batch is stamped DRAFT.</span></label>
+      <div class="row2">
+        <div class="field">
+          <label for="b-start">Batch started</label>
+          <div class="inp"><input type="date" id="b-start"></div>
+        </div>
+        <div class="field">
+          <label for="b-end">Batch ended</label>
+          <div class="inp"><input type="date" id="b-end"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="b-sanction">Sanction reference</label>
+        <div class="inp"><input type="text" id="b-sanction" maxlength="120"></div>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save batch</button>
+        <button class="btn ghost" type="button" id="b-new">New batch</button>
+        <button class="btn ghost" type="button" id="b-delete">Delete this batch</button>
+      </div>
+    </form>
+
+    <h3 class="sub">Roster for this batch</h3>
+    <p class="note">Use your own roll number as the trainee id. <strong>Never type an Aadhaar number, a mobile number or anything else you would not want in a file on this machine.</strong> A trainee who left is marked as dropped out, not deleted: a certificate or placement proof recorded against somebody who dropped out is an anomaly the reconciliation names.</p>
+    <form id="trainee-form">
+      <div class="row2">
+        <div class="field">
+          <label for="t-id">Trainee id (roll number)</label>
+          <div class="inp"><input type="text" id="t-id" required maxlength="40"></div>
+        </div>
+        <div class="field">
+          <label for="t-name">Name <span class="hint">optional</span></label>
+          <div class="inp"><input type="text" id="t-name" maxlength="120"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="t-enrolled">Enrolled on</label>
+          <div class="inp"><input type="date" id="t-enrolled"></div>
+        </div>
+        <div class="field">
+          <label for="t-dropped">Dropped out on <span class="hint">leave blank if still on the batch</span></label>
+          <div class="inp"><input type="date" id="t-dropped"></div>
+        </div>
+      </div>
+      <div class="btnrow"><button class="btn primary" type="submit">Save trainee</button></div>
+    </form>
+    <div class="tablewrap">
+      <table class="breakdown" id="t-table">
+        <thead><tr><th>Id</th><th>Name</th><th>Enrolled</th><th>Status</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="t-empty" hidden>Nobody on the roster yet.</p>
+  </section>
+
+  <!-- ───────── scheme profiles ───────── -->
+  <section class="card panel" id="panel-schemes" hidden>
+    <h2>Scheme profiles — the tranche shares are yours to enter</h2>
+    <div class="hardnotice">
+      <strong>This tool ships no tranche percentages, on purpose.</strong>
+      <p>Tranche splits and milestone definitions are <strong>scheme parameters, not constants</strong>. They differ between PMKVY editions, between the centrally sponsored and state-engaged components, between Short Term Training and Recognition of Prior Learning, and between one state skill mission's MIS and the next — and they have been revised across editions. A percentage this tool could not attribute to the document governing <em>your</em> batch would look authoritative on a reconciliation sheet and be wrong. So the shipped profiles are <strong>structures with every share unset</strong>. Type each one in from your own sanction order, Project Implementing Agency agreement or the guidelines that apply to your batch, name the document, and tick the confirmation. <strong>Check current guidelines.</strong></p>
+    </div>
+    <div class="field">
+      <label for="sp-pick">Scheme profile</label>
+      <select id="sp-pick"></select>
+    </div>
+    <form id="sp-form">
+      <div class="row2">
+        <div class="field">
+          <label for="sp-id">Profile id</label>
+          <div class="inp"><input type="text" id="sp-id" required maxlength="60"></div>
+        </div>
+        <div class="field">
+          <label for="sp-name">Scheme name</label>
+          <div class="inp"><input type="text" id="sp-name" required maxlength="140"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="sp-version">Edition / guideline version <span class="hint">name the version your batch runs under</span></label>
+          <div class="inp"><input type="text" id="sp-version" maxlength="140"></div>
+        </div>
+        <div class="field">
+          <label for="sp-sourcedate">Date of that document</label>
+          <div class="inp"><input type="date" id="sp-sourcedate"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="sp-source">Document the figures come from</label>
+        <div class="inp"><input type="text" id="sp-source" maxlength="300"></div>
+      </div>
+      <div class="field">
+        <label for="sp-note">Note</label>
+        <div class="inp"><input type="text" id="sp-note" maxlength="600"></div>
+      </div>
+      <h3 class="sub">Tranches <span id="sp-sum" class="chip"></span></h3>
+      <div id="sp-milestones"></div>
+      <div class="btnrow">
+        <button class="btn ghost" type="button" id="sp-add">Add a tranche</button>
+        <button class="btn primary" type="submit">Save scheme profile</button>
+        <button class="btn ghost" type="button" id="sp-new">New profile</button>
+        <button class="btn ghost" type="button" id="sp-delete">Delete profile</button>
+      </div>
+    </form>
+
+    <h3 class="sub">Evidence catalogue</h3>
+    <p class="note">The document kinds a tranche can require. Add your own: what your state mission asks for is not what the next one asks for. <strong>“Your own note that you uploaded this to the portal” is exactly that</strong> — a note you wrote. This tool cannot check a portal and never shows a document as uploaded or approved there.</p>
+    <form id="ek-form" class="row2">
+      <div class="field">
+        <label for="ek-kind">Kind id</label>
+        <div class="inp"><input type="text" id="ek-kind" maxlength="60" placeholder="e.g. aadhaar-seeding-note"></div>
+      </div>
+      <div class="field">
+        <label for="ek-label">Label</label>
+        <div class="inp"><input type="text" id="ek-label" maxlength="140"></div>
+      </div>
+      <div class="btnrow"><button class="btn ghost" type="submit">Add or relabel</button></div>
+    </form>
+    <div class="tablewrap">
+      <table class="breakdown" id="ek-table">
+        <thead><tr><th>Kind</th><th>Label</th><th>Note</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ───────── data & provider ───────── -->
+  <section class="card panel" id="panel-data" hidden>
+    <h2>Who is keeping this record</h2>
+    <form id="prov-form">
+      <div class="row2">
+        <div class="field">
+          <label for="pv-name">Provider / Project Implementing Agency</label>
+          <div class="inp"><input type="text" id="pv-name" maxlength="140"></div>
+        </div>
+        <div class="field">
+          <label for="pv-centre">Training centre</label>
+          <div class="inp"><input type="text" id="pv-centre" maxlength="140"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="pv-spoc">Who to ask about a batch</label>
+          <div class="inp"><input type="text" id="pv-spoc" maxlength="140"></div>
+        </div>
+        <div class="field">
+          <label for="pv-ref">Your own registration or PIA reference</label>
+          <div class="inp"><input type="text" id="pv-ref" maxlength="140"></div>
+        </div>
+      </div>
+      <div class="btnrow"><button class="btn primary" type="submit">Save</button></div>
+    </form>
+
+    <h3 class="sub">What this file holds, and who can read it</h3>
+    <p class="note" id="data-note"></p>
+    <p class="note"><strong>Trainee identifiers are personal data.</strong> They stay in this one file on this machine, readable by the account that owns it and nobody else, and they never appear in a log line or in the name of a file this tool writes. No identifier, no amount and no document ever leaves the machine: this tool makes no outbound network call of any kind, and holds no credentials for SDMS, the Skill India Digital Hub or any state MIS. Back the register up by copying that one file; delete it by deleting that one file.</p>
+
+    <h3 class="sub">Sheets this tool writes</h3>
+    <p class="note"><strong>Every sheet carries this tool's own working layout, not a prescribed form.</strong> No claim format, utilisation certificate layout or MIS upload template from any scheme is reproduced here and none is implied — the column order is one this tool invented because something had to come first. Check whatever your funder actually prescribes before you submit anything.</p>
+    <div class="btnrow">
+      <a class="btn ghost" id="dx-portfolio" href="#" download>Portfolio</a>
+      <a class="btn ghost" id="dx-recon" href="#" download>This batch's reconciliation</a>
+      <a class="btn ghost" id="dx-evidence" href="#" download>This batch's evidence register</a>
+      <a class="btn ghost" id="dx-payments" href="#" download>This batch's payment register</a>
+    </div>
+
+    <h3 class="sub">Scope, and what this tool does not do</h3>
+    <ul class="scope">
+      <li>It is <strong>not connected to SDMS, the Skill India Digital Hub or any state skill-mission MIS</strong>, and never will be from here. It uploads nothing, downloads nothing and checks nothing against a portal.</li>
+      <li>It never shows a milestone as <em>uploaded</em> or <em>approved</em> on a portal. It shows only what you recorded.</li>
+      <li>It asserts <strong>no tranche percentage, no minimum attendance, no placement definition, no timeline and no guideline number</strong>. Every figure is yours to enter and attribute.</li>
+      <li>It does not decide whether evidence is <em>acceptable</em> to your funder. It records whether you hold a document of that kind, nothing more.</li>
+      <li>It makes nobody compliant, eligible or entitled to anything. It is a working record, and it is not advice.</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>Runs offline · the portal remains the system of record</span>
+  </div>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>

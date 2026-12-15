@@ -1,0 +1,130 @@
+/* Skilling-scheme batch milestone & payment reconciler — the few components the
+   shared kit does not carry: the hard "this is not SDMS" notice, the DRAFT
+   stamp, the problem list, status chips and the tranche detail blocks.
+   Everything is built from the kit's own tokens so light and dark both work
+   without a second set of colours. */
+
+/* the notice that must not be mistaken for decoration */
+.hardnotice {
+  background: color-mix(in srgb, var(--bad) 8%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--bad) 35%, var(--line));
+  border-left: 4px solid var(--bad);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin: 18px 0 4px;
+}
+.hardnotice > strong:first-child { display: block; font-size: .95rem; margin-bottom: 4px; }
+.hardnotice p { margin: 0; font-size: .86rem; color: var(--ink-2); }
+
+/* batch + as-of selector line */
+.siteline { display: grid; grid-template-columns: 1fr; gap: 12px; padding: 18px 0 2px; }
+@media (min-width: 700px) { .siteline { grid-template-columns: 2fr 1fr; } }
+.siteline .field { margin: 0; }
+
+.tabs { margin: 16px 0 18px; }
+.panel { margin-bottom: 24px; }
+.sub { margin: 26px 0 8px; font-size: 1rem; }
+.tablewrap { overflow-x: auto; }
+.empty { font-size: .88rem; color: var(--ink-3); background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+
+.flash { font-size: .88rem; border-radius: 8px; padding: 10px 14px; margin: 0 0 14px;
+  background: color-mix(in srgb, var(--ok) 12%, var(--surface)); border: 1px solid color-mix(in srgb, var(--ok) 40%, var(--line)); color: var(--ink); }
+.flash.bad { background: color-mix(in srgb, var(--bad) 12%, var(--surface)); border-color: color-mix(in srgb, var(--bad) 40%, var(--line)); }
+
+/* DRAFT stamp — structurally blocking, so it looks it */
+.stamp { border-radius: var(--radius); padding: 14px 16px; margin-bottom: 14px; font-size: .88rem; }
+.stamp .big { font-family: var(--mono); font-weight: 800; letter-spacing: .08em; font-size: 1.05rem; display: block; margin-bottom: 6px; }
+.stamp.draft { background: color-mix(in srgb, var(--warn) 12%, var(--surface)); border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--line)); }
+.stamp.draft .big { color: var(--warn); }
+.stamp.final { background: color-mix(in srgb, var(--ok) 10%, var(--surface)); border: 1px solid color-mix(in srgb, var(--ok) 40%, var(--line)); }
+.stamp.final .big { color: var(--ok); }
+.stamp ul { margin: 6px 0 0; padding-left: 18px; color: var(--ink-2); }
+
+/* problems — never quiet */
+.problem { border-radius: 8px; padding: 11px 14px; margin: 8px 0; font-size: .86rem; color: var(--ink-2); border: 1px solid var(--line); }
+.problem .sev { font-family: var(--mono); font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; display: block; margin-bottom: 3px; }
+.problem.blocker { background: color-mix(in srgb, var(--bad) 10%, var(--surface)); border-color: color-mix(in srgb, var(--bad) 40%, var(--line)); }
+.problem.blocker .sev { color: var(--bad); }
+.problem.anomaly { background: color-mix(in srgb, var(--bad) 7%, var(--surface)); border-color: color-mix(in srgb, var(--bad) 30%, var(--line)); }
+.problem.anomaly .sev { color: var(--bad); }
+.problem.warning { background: color-mix(in srgb, var(--warn) 9%, var(--surface)); border-color: color-mix(in srgb, var(--warn) 35%, var(--line)); }
+.problem.warning .sev { color: var(--warn); }
+.problem.clear { background: var(--surface-2); }
+.problem.clear .sev { color: var(--ink-3); }
+
+/* the headline answer */
+.headline { background: color-mix(in srgb, var(--tool) 8%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--tool) 30%, var(--line)); border-radius: var(--radius);
+  padding: 16px 18px; margin: 12px 0 14px; }
+.headline .k { font-size: .78rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: .05em; font-family: var(--mono); }
+.headline .v { font-size: 1.05rem; font-weight: 700; color: var(--ink); margin-top: 4px; }
+.headline.ok .v { color: var(--ok); }
+
+/* counts strip */
+.counts { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.counts .c { background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font-size: .82rem; color: var(--ink-2); }
+.counts .c b { display: block; font-size: 1.15rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+.counts .c.bad { border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); }
+.counts .c.bad b { color: var(--bad); }
+.counts .c.warn { border-color: color-mix(in srgb, var(--warn) 45%, var(--line)); }
+.counts .c.warn b { color: var(--warn); }
+
+/* population strip */
+.pop { display: flex; gap: 8px; flex-wrap: wrap; margin: 2px 0 14px; }
+.pop span { font-family: var(--mono); font-size: .74rem; padding: 4px 9px; border-radius: 999px;
+  background: var(--surface-2); border: 1px solid var(--line); color: var(--ink-2); }
+
+/* status chips */
+.chip { font-family: var(--mono); font-size: .7rem; padding: 3px 8px; border-radius: 999px;
+  background: var(--surface-2); border: 1px solid var(--line); color: var(--ink-2); white-space: nowrap; }
+.chip.append { color: var(--tool-text); border-color: color-mix(in srgb, var(--tool) 35%, var(--line)); }
+.chip.s-blocked, .chip.s-paid-without-evidence, .chip.s-over-received, .chip.s-net-recovered {
+  background: color-mix(in srgb, var(--bad) 14%, var(--surface)); border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); color: var(--bad); }
+.chip.s-share-not-set, .chip.s-not-due-yet, .chip.s-part-received {
+  background: color-mix(in srgb, var(--warn) 14%, var(--surface)); border-color: color-mix(in srgb, var(--warn) 45%, var(--line)); color: var(--warn); }
+.chip.s-settled { background: color-mix(in srgb, var(--ok) 14%, var(--surface)); border-color: color-mix(in srgb, var(--ok) 45%, var(--line)); color: var(--ok); }
+.chip.s-due { background: color-mix(in srgb, var(--tool) 12%, var(--surface)); border-color: color-mix(in srgb, var(--tool) 35%, var(--line)); color: var(--tool-text); }
+.chip.no { background: color-mix(in srgb, var(--warn) 14%, var(--surface)); border-color: color-mix(in srgb, var(--warn) 45%, var(--line)); color: var(--warn); }
+.chip.yes { background: color-mix(in srgb, var(--ok) 14%, var(--surface)); border-color: color-mix(in srgb, var(--ok) 45%, var(--line)); color: var(--ok); }
+
+/* per-tranche detail */
+.tranche { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin: 10px 0; }
+.tranche h4 { margin: 0 0 4px; font-size: .95rem; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.tranche .diag { font-size: .88rem; color: var(--ink-2); margin: 6px 0; }
+.tranche ul { margin: 6px 0 0; padding-left: 18px; font-size: .84rem; color: var(--ink-2); }
+.tranche ul.missing li { color: var(--bad); }
+.tranche .src { font-size: .78rem; color: var(--ink-3); font-family: var(--mono); margin-top: 6px; }
+
+/* totals */
+.totals { margin-top: 16px; }
+.totals .row { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: .92rem; }
+.totals .row:last-child { border-bottom: none; font-weight: 700; border-top: 2px solid var(--line-2); }
+.totals .row .n { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.totals .row .n.neg { color: var(--bad); }
+.totals .row .n.na { color: var(--warn); font-size: .82rem; }
+
+/* checkboxes */
+.check { display: flex; gap: 8px; align-items: flex-start; font-size: .85rem; color: var(--ink-2); margin: 8px 0 14px; }
+.check input { margin-top: 3px; flex: none; }
+.check.confirm { background: color-mix(in srgb, var(--warn) 8%, var(--surface)); border: 1px solid color-mix(in srgb, var(--warn) 32%, var(--line)); border-radius: 8px; padding: 10px 12px; }
+details { margin: 8px 0 14px; }
+details summary { cursor: pointer; font-size: .85rem; font-weight: 600; color: var(--ink-2); }
+
+/* tranche editor rows */
+.msrow { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin: 10px 0; background: var(--surface-2); }
+.msrow .reqs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.msrow .reqs label { font-size: .78rem; color: var(--ink-2); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; display: inline-flex; gap: 6px; align-items: center; }
+.msrow .reqs label.on { border-color: color-mix(in srgb, var(--tool) 45%, var(--line)); color: var(--tool-text); }
+.msrow .drop { margin-top: 10px; }
+
+ul.scope { font-size: .88rem; color: var(--ink-2); padding-left: 20px; }
+ul.scope li { margin: 7px 0; }
+
+table.board td { vertical-align: top; }
+td.wrapcell { max-width: 360px; white-space: normal; font-size: .84rem; }
+.linkish { background: none; border: none; padding: 0; font: inherit; color: var(--accent); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+tr.struck td { opacity: .55; text-decoration: line-through; }
+
+/* On a narrow screen the data-file tag pushes the sticky topbar onto two
+   lines. The path is spelled out under Data & provider, so drop the tag. */
+@media (max-width: 560px) { #data-file { display: none; } }

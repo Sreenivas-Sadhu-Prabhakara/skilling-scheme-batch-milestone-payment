@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Skilling-Scheme Batch Milestone &amp; Payment Reconciler · Open MSME</title>
+<meta name="description" content="A free, single-binary tool for skilling providers and Project Implementing Agencies running government-funded batches in India: record the evidence you hold, the tranche structure from your own sanction order and every rupee received, and see which tranche is stuck on which missing document. Not connected to SDMS or any state MIS.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Batch Milestones &amp; Tranches <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Skilling &amp; vocational training · India</p>
+    <h1>Which tranche is stuck, and on which missing document</h1>
+    <p class="lede">Milestone-linked payments do not fail loudly. A batch finished months ago, two tranches landed, the third did not, and nobody can say whether it is waiting on an assessment result, four placement proofs or a signature. This keeps the provider's own record of what is held and what has been received, and names the exact document holding each tranche up.</p>
+    <div class="who">
+      <span class="pill">Project Implementing Agencies &amp; training partners</span>
+      <span class="pill reg">PMKVY / Skill India · state skill missions</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <div class="note">
+      <p><strong>This tool is not SDMS, and it is not connected to anything.</strong> It does not talk to the Skill India Digital Hub / SDMS, to any state skill-mission MIS, or to any other portal. It holds no portal credentials and makes <strong>no outbound network call of any kind</strong>. It maintains the provider's <strong>own parallel record</strong>. <strong>The portal remains the system of record</strong> for what has actually been uploaded, approved and released — and nothing in this tool is ever shown as uploaded or approved on a portal, only as what the provider recorded.</p>
+    </div>
+
+    <h2>What it does</h2>
+    <p>It reconciles two things that live in different places and are never compared line by line: the <strong>evidence a batch has generated</strong> and the <strong>money that has actually arrived</strong> against it.</p>
+
+    <p><strong>It names the blocking document.</strong> For every tranche in your scheme profile it lists the evidence that tranche cannot be released without, checks what you hold against the trainees on the roster who have not dropped out, and produces a sentence you can act on — not "evidence incomplete" but <em>"Placement proof is missing for 3 of 11 trainees (t04, t07, t09)"</em>.</p>
+
+    <p><strong>It computes expected against received, tranche by tranche.</strong> The expected amount is your sanctioned cost per trainee, times the tranche's share, times the population that tranche is paid on. The received amount is derived by replaying your payment register. The difference is the outstanding figure, per tranche and for the batch.</p>
+
+    <p><strong>It surfaces the anomalies instead of absorbing them.</strong> Three in particular:</p>
+    <ul>
+      <li><strong>Money received against a tranche whose evidence is still missing.</strong> A reconciler that quietly set this to "settled" would be hiding the single most expensive thing that can happen to a provider. This one stops and says so: either the receipt is attributed to the wrong tranche, or you hold evidence you have not recorded, or the funder released against something you cannot evidence — and the third case is the one that gets recovered.</li>
+      <li><strong>Certification or placement evidence recorded against a trainee who dropped out.</strong> They are outside every per-trainee requirement and outside every paying population, so the document counts towards nothing. Either the roster is wrong or the document is.</li>
+      <li><strong>Receipts that have not been attributed to any tranche</strong>, reported as exactly that rather than spread across tranches so the arithmetic looks tidy.</li>
+    </ul>
+
+    <p><strong>It refuses to let a gap look like a clean bill of health.</strong> A batch with no scheme profile reports <em>"no scheme profile — nothing can be computed"</em>, never <em>"nothing due"</em>. A tranche whose share you have not entered reports <em>"share not entered"</em>, never nought. An expected total that includes tranches paid on populations that are still empty is labelled a <strong>floor</strong>, not the batch's worth. An empty portfolio says so in those words: an empty file is not a clean bill of health.</p>
+
+    <h2>Who it's for</h2>
+    <p>Project Implementing Agencies, training partners and skilling providers in <strong>India</strong> running government-funded batches — under <strong>PMKVY / Skill India</strong> or under a <strong>state skill mission</strong>. The operators where the person chasing the tranche is also the person running the centre, and where the only record of what was uploaded for batch 14 is in somebody's head and a folder of PDFs.</p>
+
+    <h2>The rules it implements</h2>
+
+    <h3>None, and that is the point</h3>
+    <p>This tool asserts <strong>no tranche percentage, no minimum attendance, no placement definition, no timeline and no guideline number</strong>. PMKVY, Skill India and SDMS are real names and they are used as such; every <em>figure</em> is the operator's to enter and to attribute.</p>
+
+    <table class="breakdown">
+      <thead><tr><th>Parameter</th><th>What this tool ships</th><th>Where it comes from</th></tr></thead>
+      <tbody>
+        <tr><td>Tranche share (% of the sanctioned cost released at a milestone)</td><td><strong>Nothing.</strong> Unset and unconfirmed.</td><td>Your sanction order, PIA agreement or the scheme guidelines applicable to your batch.</td></tr>
+        <tr><td>Milestone names and ordering</td><td>A <strong>structure</strong> only — training, assessment and certification, placement — editable, renameable, deletable.</td><td>Yours to match to your scheme.</td></tr>
+        <tr><td>Which evidence a tranche needs</td><td>A starting checklist of ordinary training-centre paperwork, all of it editable.</td><td>Your funder's own requirement list.</td></tr>
+        <tr><td>The population a tranche is paid on</td><td>Five choices — sanctioned, enrolled, active, certified, placed — defaulting to none of them silently.</td><td>Your scheme document.</td></tr>
+        <tr><td>Sanctioned cost per trainee</td><td><strong>Nothing.</strong> You type it in and name the document.</td><td>Your sanction order.</td></tr>
+        <tr><td>Minimum attendance, what counts as placement, how long a placement must hold</td><td><strong>Nothing, deliberately.</strong> The tool records whether you hold a document of that kind, never whether it qualifies.</td><td>Your scheme.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Why no percentages are shipped</h3>
+    <p>Tranche splits and milestone definitions are <strong>scheme parameters, not constants</strong>. They differ between PMKVY editions, between the centrally sponsored and state-engaged components, between Short Term Training and Recognition of Prior Learning, and between one state skill mission's MIS and the next — and they have been revised across PMKVY editions. A percentage this tool could not attribute to the document governing <em>your</em> batch would look authoritative on a reconciliation sheet and be wrong, and a wrong figure that looks sourced is worse than an empty field somebody has to fill. So the shipped profiles are structures with every share blank, each labelled <strong>check current guidelines</strong>.</p>
+
+    <h3>An unconfirmed figure is structurally blocking</h3>
+    <p>Entering a share is not enough. Each one carries a <em>"I have checked this against the document named above"</em> tick, and so does the sanctioned cost. While any figure a batch rests on is unticked, the reconciliation is stamped <strong>DRAFT</strong> on screen and in the first lines of every sheet it writes, naming which figures are unconfirmed. Nothing from a draft sheet should be submitted anywhere.</p>
+
+    <h2>A worked example</h2>
+    <p>A batch of five under a job role, sanctioned cost ₹18,000 a trainee, on a profile the operator filled in from sanction order 2026/14: 30% on training delivered, 50% on assessment and certification, 20% on placement, all three confirmed.</p>
+    <p>Three trainees enrolled, none dropped out. The batch commencement record is on file and two of the three have attendance recorded. ₹8,100 arrived against the training tranche.</p>
+<pre>Batch rsa-2026-14 · Retail Sales Associate, Batch 14    FINAL ON THIS TOOL'S FIGURES
+5 sanctioned · 3 enrolled · 0 dropped out · 3 active · 0 certified · 0 placed
+
+ANOMALY   ₹8,100.00 has been received against tranche "Training delivered
+          (attendance)", but its evidence is incomplete: Trainee enrolment
+          record is missing for 3 of 3 trainees (t01, t02, t03); Attendance
+          record is missing for 1 of 3 trainees (t03).
+          This tool does not reconcile that away.
+
+WARNING   The expected total is a FLOOR, not what this batch is finally worth.
+          These tranches compute to nought because nobody is in the population
+          they are paid on yet: Assessment and certification (paid on trainees
+          with certification evidence); Placement (paid on trainees with
+          placement evidence).
+
+Tranche                       Share  Paid on                  Expected   Received  Status
+Training delivered (attend.)    30%  3 active               ₹16,200.00  ₹8,100.00  ANOMALY: received, evidence incomplete
+Assessment and certification    50%  0 certified                 ₹0.00      ₹0.00  Stuck: evidence missing
+Placement                       20%  0 placed                    ₹0.00      ₹0.00  Stuck: evidence missing
+
+Expected  ₹16,200.00   Received  ₹8,100.00   Outstanding  ₹8,100.00</pre>
+    <p>Two facts fall out that a folder of PDFs does not give you. The training tranche has been <strong>part-paid against evidence that is not complete</strong> — which is a conversation to have now, not when a recovery notice arrives. And the enrolment records are missing for the whole batch, which blocks tranche one for everybody, not just for the trainee whose attendance is missing.</p>
+
+    <h2>The two registers are append-only</h2>
+    <p>Evidence and payments are a record, not a spreadsheet. There is <strong>no edit path and no delete path</strong> in the interface or in the API — the routes are POST only, by design.</p>
+    <ul>
+      <li>A <strong>correction is a new line</strong> that names the line it supersedes and says why. A <strong>withdrawal</strong> is the same with <em>withdraw</em> ticked. Both stay visible, the superseded line struck through, with the reason beside it.</li>
+      <li>A line can be superseded <strong>once</strong>. Two corrections to the same line are refused, because that is a chain nobody can read.</li>
+      <li><strong>No balance is stored anywhere.</strong> Every total is derived by replaying the register, every time it is shown. There is no running total to drift away from the lines underneath it.</li>
+      <li><strong>Recording time and the date on the document are separate fields.</strong> The date on the attendance sheet is yours to type; the moment the line was written is stamped by the tool and cannot be set by a caller, so a line cannot be back-dated.</li>
+    </ul>
+
+    <h2>Money is held in whole paise</h2>
+    <p>Every amount in this tool is an <code>int64</code> count of <strong>paise</strong> — never a float. A tranche claim is reconciled against a bank advice and, eventually, against a utilisation certificate; a register kept in binary floating point drifts a paisa at a time until it stops agreeing with the sanction order, and nobody can say which figure is the real one. A tranche share is held in <strong>basis points</strong> (hundredths of a per cent, so 16.67% is 1667) because a third of a cost is not expressible as an integer percentage. Rounding is <strong>half away from zero</strong>, stated here and tested.</p>
+    <p>The tool refuses a third decimal place on an amount rather than rounding it away: somebody who typed 18000.555 has made a mistake, and silently turning it into 18000.56 is how a register ends up disagreeing with the order.</p>
+
+    <h2>Install &amp; run</h2>
+    <p>One binary, nothing outside the Go standard library. With Go 1.25 or later:</p>
+<pre># build it once, then run the binary anywhere
+go build -o skilling-scheme-batch-milestone-payment .
+./skilling-scheme-batch-milestone-payment
+
+# or run it straight from the source directory
+go run .
+
+# choose a different port or data file
+./skilling-scheme-batch-milestone-payment -addr 127.0.0.1:8137 -data ~/batches.json
+
+# run the tests
+go test ./...</pre>
+    <p>Then open <code>http://127.0.0.1:8080/</code>. It binds to the loopback address, so it is not reachable from your network unless you deliberately change <code>-addr</code>.</p>
+    <p>Start under <strong>Scheme profiles</strong>: pick a template, type in the tranche shares from your own sanction order, name the document each one came from, and tick the confirmations. Then add a batch, its roster, and the evidence you already hold.</p>
+
+    <h2>What it stores</h2>
+    <p>One JSON file, at the path given by <code>-data</code>, printed when the tool starts and shown in the interface. It holds your scheme profiles, your batches, your rosters and both registers. It is written with owner-only permissions and replaced atomically — a temporary file in the same directory, then renamed into place — so an interrupted write cannot corrupt what you already had. Back it up by copying that one file.</p>
+    <p><strong>Trainee identifiers are personal data.</strong> Use your own roll numbers; the tool asks for an id, not an Aadhaar number. Whatever you type stays in that one file on that one machine, readable by the account that owns it and nobody else, and it never appears in a log line or in the name of a file the tool writes. <strong>No document is ever copied into the tool</strong> — each evidence line holds a <em>reference</em> to where the paper is kept, in your own words.</p>
+    <p>A data file that will not parse is a <strong>hard failure</strong>, not an empty register. A tool that started again from nothing, having been handed a batch register it could not read, would fail in a way that looks exactly like a clean start.</p>
+
+    <h2>Features</h2>
+    <div class="featgrid">
+      <div class="feat">
+        <h3>The blocking document, named</h3>
+        <p>Not "evidence incomplete" but the document kind, how many trainees it is missing for, and which ones by id.</p>
+      </div>
+      <div class="feat">
+        <h3>Expected against received</h3>
+        <p>Per tranche: the share of the sanctioned cost, the population it is paid on, the expected amount, what arrived, what is outstanding.</p>
+      </div>
+      <div class="feat">
+        <h3>Paid-without-evidence, surfaced</h3>
+        <p>Money against a tranche whose evidence is incomplete is an anomaly the tool leads with. It is never reconciled away.</p>
+      </div>
+      <div class="feat">
+        <h3>Shares you own and attribute</h3>
+        <p>Every percentage is typed in from your own document, labelled with where it came from, and confirmed before the DRAFT stamp lifts.</p>
+      </div>
+      <div class="feat">
+        <h3>Append-only registers</h3>
+        <p>No edit, no delete, no back-dating. A correction is a new line naming the one it supersedes. Balances derived by replay.</p>
+      </div>
+      <div class="feat">
+        <h3>Dropped-out trainees handled</h3>
+        <p>Out of every requirement and every paying population — and a certificate recorded against one is reported, not absorbed.</p>
+      </div>
+      <div class="feat">
+        <h3>Portfolio, worst first</h3>
+        <p>Every batch in one list, anomalies first, then blockers, then the merely unpaid, each with its stuck-on sentence.</p>
+      </div>
+      <div class="feat">
+        <h3>As at a month end</h3>
+        <p>Reconcile as at any date: evidence and receipts dated after it are excluded, by the date on the document, not by when it was typed.</p>
+      </div>
+      <div class="feat">
+        <h3>Sheets, honestly labelled</h3>
+        <p>Four CSV exports, every one carrying its own statement that the layout is this tool's and not a prescribed form.</p>
+      </div>
+    </div>
+
+    <h2>Scope, and where we stopped short</h2>
+
+    <details class="assumptions" open>
+      <summary>Every figure, and what it is based on</summary>
+      <p><strong>Tranche percentages — none shipped.</strong> See above. The structures are in one file, <code>internal/batches/scheme.go</code>, and nothing anywhere else in the tool hardcodes a percentage or a milestone.</p>
+      <p><strong>Milestone names — training, assessment and certification, placement.</strong> This tool's own plain-language structure, offered as a starting point because an empty profile is harder to start from than a wrong-shaped one. Rename, reorder, add and delete them.</p>
+      <p><strong>The evidence catalogue.</strong> Descriptions of ordinary training-centre paperwork, not a prescribed list from any scheme document. The entry <em>"your own note that you uploaded this to the portal"</em> is exactly that — a note you wrote, which this tool cannot check and never presents as a portal status.</p>
+      <p><strong>Per-trainee requirements are checked against the trainees on the roster who have not dropped out.</strong> That is this tool's convention, stated so you can judge it. If your scheme requires a document of a different population, say the certified only, the diagnosis will over-report; the tranche <em>amount</em> is computed on whichever population you chose.</p>
+      <p><strong>Sanctioned cost is per trainee.</strong> If your order states a project total, divide it by the sanctioned seat count and check the result against the order before you rely on it — that division is the one place this tool asks you to do arithmetic it cannot see.</p>
+      <p><strong>Rounding is half away from zero</strong> on every share, and a share is applied to the per-trainee cost <em>before</em> it is multiplied by the population, so the per-trainee tranche figure is the one that rounds.</p>
+      <p><strong>The export layouts are this tool's own.</strong> No claim format, utilisation certificate layout or MIS upload template from any scheme is reproduced here and none is implied — the column order is one the tool invented because something had to come first. They are defined in exactly one file, <code>internal/batches/csv.go</code>, and every sheet carries that statement in its own first lines.</p>
+    </details>
+
+    <div class="note">
+      <p><strong>It is not connected to SDMS, the Skill India Digital Hub or any state skill-mission MIS</strong>, and it never will be from here. It uploads nothing, downloads nothing and checks nothing against a portal. It never shows a milestone as <em>uploaded</em> or <em>approved</em> on a portal — only as what you recorded. <strong>The portal remains the system of record.</strong></p>
+      <p>It knows only what you typed into it. A document you hold but did not record cannot appear; a trainee you did not add cannot be counted; a receipt you did not enter is not missing money, it is a missing line. <strong>An empty result here means an empty file, never a clean bill of health</strong>, and the tool says so in those words wherever it could be misread.</p>
+      <p>It does not decide whether evidence is <em>acceptable</em> to your funder, it does not make anyone compliant or eligible, it submits nothing on your behalf, and it is not advice. Confirm every share, cost, milestone definition and evidence requirement against the sanction order, Project Implementing Agency agreement, scheme guidelines and state mission instructions that govern your own batch — and <strong>check current guidelines</strong>, because they change.</p>
+    </div>
+
+    <h2>Source</h2>
+<pre>git clone https://github.com/Sreenivas-Sadhu-Prabhakara/skilling-scheme-batch-milestone-payment.git
+cd skilling-scheme-batch-milestone-payment
+go test ./... &amp;&amp; go run .</pre>
+    <p>MIT licensed, part of <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">Open MSME</a> — free, offline-first tools for micro and small businesses.</p>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>
