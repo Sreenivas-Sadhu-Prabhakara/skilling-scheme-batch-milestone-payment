@@ -69,7 +69,7 @@
     <h2>Every batch, the ones that need somebody first</h2>
     <div class="counts" id="pf-counts"></div>
     <div id="pf-notes"></div>
-    <div class="tablewrap">
+    <div tabindex="0" class="tablewrap">
       <table class="breakdown board" id="pf-table">
         <thead><tr>
           <th>Batch</th><th>Scheme profile</th><th class="num">Expected</th><th class="num">Received</th>
@@ -91,7 +91,7 @@
     <div id="rc-problems"></div>
     <div id="rc-headline"></div>
     <div id="rc-population"></div>
-    <div class="tablewrap">
+    <div tabindex="0" class="tablewrap">
       <table class="breakdown board" id="rc-table">
         <thead><tr>
           <th>Tranche</th><th class="num">Share</th><th>Paid on</th><th class="num">Expected</th>
@@ -154,7 +154,7 @@
       <div class="btnrow"><button class="btn primary" type="submit">Append to the evidence register</button></div>
     </form>
     <h3 class="sub">Every line, newest first</h3>
-    <div class="tablewrap">
+    <div tabindex="0" class="tablewrap">
       <table class="breakdown" id="ev-table">
         <thead><tr>
           <th class="num">#</th><th>Document</th><th>Trainee</th><th>Date on it</th>
@@ -213,7 +213,7 @@
       <div class="btnrow"><button class="btn primary" type="submit">Append to the payment register</button></div>
     </form>
     <h3 class="sub">Every line, newest first</h3>
-    <div class="tablewrap">
+    <div tabindex="0" class="tablewrap">
       <table class="breakdown" id="pay-table">
         <thead><tr>
           <th class="num">#</th><th>Tranche</th><th class="num">Amount</th><th>Value date</th>
@@ -317,7 +317,7 @@
       </div>
       <div class="btnrow"><button class="btn primary" type="submit">Save trainee</button></div>
     </form>
-    <div class="tablewrap">
+    <div tabindex="0" class="tablewrap">
       <table class="breakdown" id="t-table">
         <thead><tr><th>Id</th><th>Name</th><th>Enrolled</th><th>Status</th><th></th></tr></thead>
         <tbody></tbody>
@@ -389,7 +389,7 @@
       </div>
       <div class="btnrow"><button class="btn ghost" type="submit">Add or relabel</button></div>
     </form>
-    <div class="tablewrap">
+    <div tabindex="0" class="tablewrap">
       <table class="breakdown" id="ek-table">
         <thead><tr><th>Kind</th><th>Label</th><th>Note</th></tr></thead>
         <tbody></tbody>
@@ -457,5 +457,6 @@
 </footer>
 
 <script src="assets/app.js"></script>
+<script src="assets/ui.js"></script>
 </body>
 </html>
