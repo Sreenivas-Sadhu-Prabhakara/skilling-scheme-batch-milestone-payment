@@ -46,7 +46,7 @@ func TestASavedOldTemplateIsNamedNotChanged(t *testing.T) {
 		t.Fatalf("want one notice for the saved old template, got %d", len(notices))
 	}
 	n := notices[0]
-	if n.Since.String() != "2023-11-22" || n.CanAdopt != PMKVY4ProfileID || len(n.Batches) != 1 || n.Batches[0] != "Batch 1" {
+	if strings.Contains(n.Message, "Since the") || !strings.Contains(n.Message, "FY 2022-26") || n.CanAdopt != PMKVY4ProfileID || len(n.Batches) != 1 || n.Batches[0] != "Batch 1" {
 		t.Errorf("notice does not name the date, the action and the batch: %+v", n)
 	}
 	for _, phrase := range []string{"30% on commencement", "no placement tranche", "Nothing in your file has been changed"} {
@@ -119,5 +119,47 @@ func TestAReceiptLeftOnATrancheTheNewProfileLacksIsNamed(t *testing.T) {
 	}
 	if rec.ReceivedTotal != 1620000 {
 		t.Errorf("the batch total must still count it: %d", rec.ReceivedTotal)
+	}
+}
+
+// PMKVY 4.0 tranche 3 is paid on passed candidates only. A batch where three
+// of thirty failed, paid exactly 27 x 40% of the cost, is settled, not an
+// anomaly: a failed trainee never gets a certificate.
+func TestPMKVY4Tranche3WithFailedTraineesIsSettled(t *testing.T) {
+	r := fixture(t, 30)
+	r.Profiles = DefaultProfiles()
+	r.Batches[0].ProfileID = PMKVY4ProfileID
+	for i := range r.Profiles[0].Milestones {
+		r.Profiles[0].Milestones[i].ShareConfirmed = true
+	}
+	mustEvidence(t, r, "batch-commencement", "")
+	mustEvidence(t, r, "attendance-first-20-days", "")
+	mustEvidence(t, r, "attendance-mid-course", "")
+	for i := 1; i <= 30; i++ {
+		mustEvidence(t, r, "trainee-enrolment", traineeID(i))
+		mustEvidence(t, r, "assessment", traineeID(i))
+		if i <= 27 {
+			mustEvidence(t, r, "certification", traineeID(i))
+		}
+	}
+	mustPayment(t, r, "t1-commencement", 30*540000)
+	mustPayment(t, r, "t2-mid-course", 30*540000)
+	mustPayment(t, r, "t3-certification", 27*720000)
+	rec, err := r.Reconcile("b1", MustParseDate("2026-12-31"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, l := range rec.Milestones {
+		if l.Status != StatusSettled {
+			t.Errorf("tranche %s: status %s, want settled: %s", l.ID, l.Status, l.Diagnosis)
+		}
+	}
+	if got := rec.Milestones[2].Expected; got != 27*720000 {
+		t.Errorf("tranche 3 expected %d, want %d (27 certified x Rs 7,200)", got, 27*720000)
+	}
+	for _, p := range rec.Problems {
+		if p.Code == "paid-without-evidence" {
+			t.Errorf("correct tranche 3 payment flagged: %s", p.Message)
+		}
 	}
 }

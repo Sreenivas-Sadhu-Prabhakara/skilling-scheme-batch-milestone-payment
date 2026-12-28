@@ -145,7 +145,7 @@
     (state.profileNotices || []).forEach(function (n) {
       var box = text("div", "", "hardnotice");
       box.setAttribute("role", "status");
-      box.appendChild(text("strong", "Saved scheme profile out of date since " + n.since + ": " + n.profileName));
+      box.appendChild(text("strong", "Saved scheme profile that is not the PMKVY 4.0 split: " + n.profileName));
       box.appendChild(text("p", n.message));
       if (n.batches.length) {
         box.appendChild(text("p", "Batches still on it: " + n.batches.join(", ") + "."));

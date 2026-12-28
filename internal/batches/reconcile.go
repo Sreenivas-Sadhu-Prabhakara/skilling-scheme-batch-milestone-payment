@@ -342,7 +342,7 @@ func (r *Register) Reconcile(batchID string, asOf Date) (Reconciliation, error) 
 	if len(floored) > 0 {
 		out.Problems = append(out.Problems, Problem{
 			Severity: "warning", Code: "expected-is-a-floor",
-			Message: fmt.Sprintf("The expected total is a FLOOR, not what this batch is finally worth. These tranches compute to nought because nobody is in the population they are paid on yet: %s. As trainees are certified and placed, the expected figure will rise.",
+			Message: fmt.Sprintf("The expected total is a FLOOR, not what this batch is finally worth. These tranches compute to nought because nobody is in the population they are paid on yet: %s. As those populations fill, the expected figure will rise.",
 				strings.Join(floored, "; ")),
 		})
 	}

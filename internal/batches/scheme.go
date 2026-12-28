@@ -180,7 +180,8 @@ func DefaultEvidenceCatalogue() []EvidenceKindDef {
 }
 
 // PMKVY 4.0 Short Term Training tranche split, from the scheme guidelines
-// issued with the Ministry of Education OM dated 22 November 2023, section 4.2
+// (MSDE OM dated 15 November 2023, as forwarded with the Ministry of Education
+// OM dated 22 November 2023; scheme period FY 2022-26), section 4.2
 // (read 29 December 2026 from
 // https://www.psscive.ac.in/storage/uploads/documents/1700810327_OM%20dated%2022.11.2023%20+%20PMKVY%204.0%20guidelines.pdf;
 // tranche 1 wording also from https://nsdcindia.org/products/pradhan-mantri-kaushal-vikas-yojana).
@@ -190,8 +191,8 @@ func DefaultEvidenceCatalogue() []EvidenceKindDef {
 // its own sanction order.
 const (
 	PMKVY4ProfileID = "pmkvy4-stt"
-	pmkvy4Source    = "PMKVY 4.0 guidelines (with Ministry of Education OM dated 22.11.2023), section 4.2"
-	pmkvy4From      = "2023-11-22"
+	pmkvy4Source    = "PMKVY 4.0 guidelines (MSDE OM dated 15.11.2023, forwarded with Ministry of Education OM dated 22.11.2023), section 4.2"
+	pmkvy4From      = "2023-11-22" // date of the document read, not a switch date: the split goes by edition
 
 	// The name the pre-correction template shipped under. A data file that
 	// still holds a profile with this id AND this name was seeded before the
@@ -242,10 +243,14 @@ func DefaultProfiles() []SchemeProfile {
 					ID: "t3-certification", Name: "Tranche 3 — certification (passed candidates only)", Order: 3,
 					ShareBasisPoints: 4000, ShareSource: pmkvy4Source + ": 40% on certification, passed candidates only",
 					Basis: BasisCertified,
+					// Every trainee is assessed, but only those who passed get a
+					// certificate, and only they are paid on (the certified basis).
+					// Asking a certificate of everyone would flag a correct payment
+					// as paid-without-evidence whenever someone failed.
 					Requires: []Requirement{
 						{Kind: "assessment", PerTrainee: true},
-						{Kind: "certification", PerTrainee: true},
 					},
+					Note: "Paid on trainees with a certificate recorded. A trainee who failed needs an assessment result, never a certificate.",
 				},
 			},
 		},
@@ -472,7 +477,6 @@ func mustDate(iso string) Date {
 type ProfileNotice struct {
 	ProfileID   string   `json:"profileId"`
 	ProfileName string   `json:"profileName"`
-	Since       Date     `json:"since"`
 	Message     string   `json:"message"`
 	Batches     []string `json:"batches"`  // batch names still on the saved profile
 	CanAdopt    string   `json:"canAdopt"` // id of the default that can be added in one action, or ""
@@ -488,9 +492,9 @@ func (r *Register) ProfileNotices() []ProfileNotice {
 			continue
 		}
 		n := ProfileNotice{
-			ProfileID: p.ID, ProfileName: p.Name, Since: mustDate(pmkvy4From), Batches: []string{},
+			ProfileID: p.ID, ProfileName: p.Name, Batches: []string{},
 			Message: "This saved profile was the tool's earlier PMKVY template. Its milestones (training, certification, placement) " +
-				"are not the PMKVY 4.0 split. Since the PMKVY 4.0 guidelines (OM dated 22.11.2023, section 4.2), Short Term Training " +
+				"are not the PMKVY 4.0 split. Under the PMKVY 4.0 guidelines (scheme period FY 2022-26, section 4.2), Short Term Training " +
 				"pays 30% on commencement, 30% at 70% AEBAS attendance once with 50% of training over, and 40% on certification " +
 				"(passed candidates only), with no placement tranche. Nothing in your file has been changed. Batches sanctioned under " +
 				"PMKVY 4.0 should be moved to the PMKVY 4.0 profile; a batch sanctioned under an earlier edition keeps its own " +
