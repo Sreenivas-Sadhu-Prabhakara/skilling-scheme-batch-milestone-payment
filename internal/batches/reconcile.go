@@ -286,6 +286,26 @@ func (r *Register) Reconcile(batchID string, asOf Date) (Reconciliation, error) 
 			byMilestone[p.MilestoneID] = append(byMilestone[p.MilestoneID], p)
 		}
 	}
+	// A receipt attributed to a tranche this profile does not have (for
+	// instance after a batch was moved to another profile) is counted in the
+	// batch total and in no tranche. Say so rather than let it vanish.
+	var orphanIDs []string
+	for id := range byMilestone {
+		if _, ok := profile.Milestone(id); !ok {
+			orphanIDs = append(orphanIDs, id)
+		}
+	}
+	sort.Strings(orphanIDs)
+	for _, id := range orphanIDs {
+		sum, err := sumPayments(byMilestone[id])
+		if err != nil {
+			return Reconciliation{}, err
+		}
+		out.Problems = append(out.Problems, Problem{
+			Severity: "warning", Code: "receipt-for-unknown-tranche",
+			Message: fmt.Sprintf("%s was received against tranche %q, which scheme profile %q does not have. It is counted in the batch total and in no tranche. Record a correcting receipt that attributes it to a tranche of this profile, or put the batch back on the profile it was received under.", sum.Format(), id, profile.Name),
+		})
+	}
 
 	expectedTotal := Money(0)
 	expectedComputable := true

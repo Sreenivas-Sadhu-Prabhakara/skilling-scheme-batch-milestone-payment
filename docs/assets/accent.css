@@ -1,1 +1,4 @@
 :root{--tool:#0f766e}
+
+/* This brand line is longer than the shared nowrap topbar allows on a 390px phone: let it wrap. */
+@media (max-width: 480px) { .topbar .brand { display: block; white-space: normal; flex: 1 1 auto; min-width: 0; line-height: 1.2; } }

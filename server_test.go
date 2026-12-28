@@ -101,9 +101,12 @@ func TestStateCarriesTheNotConnectedNotice(t *testing.T) {
 		t.Fatal("a fresh register came back with no starting profiles or catalogue")
 	}
 	for _, p := range out.Profiles {
-		if p.TotalShareBasisPoints() != 0 {
-			t.Errorf("a shipped profile reached the interface carrying shares: %s", p.ID)
+		if len(p.UnconfirmedShares()) != len(p.Milestones) {
+			t.Errorf("a shipped profile reached the interface with a pre-confirmed share: %s", p.ID)
 		}
+	}
+	if len(out.ProfileNotices) != 0 {
+		t.Errorf("a fresh register reports out-of-date profiles: %+v", out.ProfileNotices)
 	}
 	if out.DataFile == "" {
 		t.Error("the interface was not told which file it is editing")
@@ -322,5 +325,55 @@ func TestEverythingSurvivesAReopen(t *testing.T) {
 	view := decode[batchViewResponse](t, call(t, s2, http.MethodGet, "/api/batch?id=b1", nil))
 	if view.Reconciliation.ReceivedTotal != 300000 {
 		t.Fatalf("after a reopen the received total was %s", view.Reconciliation.ReceivedTotal)
+	}
+}
+
+// A file saved before the PMKVY 4.0 correction opens, is told which saved
+// profile is out of date, and takes the corrected profile in one action that
+// changes nothing else.
+func TestAnOldFileIsToldAndCanTakeThePMKVY4ProfileInOneAction(t *testing.T) {
+	reg := batches.New()
+	var kept []batches.SchemeProfile
+	for _, p := range reg.Profiles {
+		if p.ID == batches.PMKVY4ProfileID {
+			continue
+		}
+		if p.ID == "pmkvy-stt-template" {
+			p.Name = "PMKVY Short Term Training — tranche template"
+		}
+		kept = append(kept, p)
+	}
+	reg.Profiles = kept
+	raw, err := json.Marshal(reg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(t.TempDir(), "old.json")
+	if err := os.WriteFile(path, raw, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	store, err := OpenStore(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := NewServer(store, fstest.MapFS{"index.html": &fstest.MapFile{Data: []byte("<!DOCTYPE html><title>x</title>")}})
+
+	st := decode[stateResponse](t, call(t, s, http.MethodGet, "/api/state", nil))
+	if len(st.ProfileNotices) != 1 || st.ProfileNotices[0].CanAdopt != batches.PMKVY4ProfileID {
+		t.Fatalf("the old file was not told about its out-of-date profile: %+v", st.ProfileNotices)
+	}
+	if rec := call(t, s, http.MethodPost, "/api/profile/default?id="+batches.PMKVY4ProfileID, nil); rec.Code != http.StatusOK {
+		t.Fatalf("adopting gave %d: %s", rec.Code, rec.Body.String())
+	}
+	if rec := call(t, s, http.MethodPost, "/api/profile/default?id="+batches.PMKVY4ProfileID, nil); rec.Code != http.StatusBadRequest {
+		t.Fatalf("adopting twice must be refused, gave %d", rec.Code)
+	}
+	st = decode[stateResponse](t, call(t, s, http.MethodGet, "/api/state", nil))
+	if len(st.ProfileNotices) != 1 || st.ProfileNotices[0].CanAdopt != "" {
+		t.Errorf("after adopting, the button should go: %+v", st.ProfileNotices)
+	}
+	saved, _ := os.ReadFile(path)
+	if !strings.Contains(string(saved), `"pmkvy4-stt"`) || !strings.Contains(string(saved), "PMKVY Short Term Training — tranche template") {
+		t.Error("the file should hold the new profile and still hold the old one unchanged")
 	}
 }

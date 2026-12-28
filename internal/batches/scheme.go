@@ -11,8 +11,13 @@ import (
 // Nothing anywhere else in the tool hardcodes a percentage or a milestone.
 //
 // ─────────────────────────────────────────────────────────────────────────────
-// WHY THIS TOOL SHIPS NO TRANCHE PERCENTAGES
+// WHY THIS TOOL SHIPS NO UNSOURCED TRANCHE PERCENTAGES
 // ─────────────────────────────────────────────────────────────────────────────
+//
+// The one exception is the PMKVY 4.0 Short Term Training profile, whose shares
+// come from section 4.2 of the published guidelines and name that source on
+// every milestone. Even those ship UNCONFIRMED, so they are DRAFT until the
+// operator checks them against the batch's sanction order.
 //
 // Tranche splits and milestone definitions are scheme parameters, not
 // constants. They differ between PMKVY editions, between the centrally
@@ -161,6 +166,8 @@ func DefaultEvidenceCatalogue() []EvidenceKindDef {
 		{Kind: "batch-commencement", Label: "Batch commencement record", Note: "The record showing the batch started: start date, centre, job role."},
 		{Kind: "trainee-enrolment", Label: "Trainee enrolment record", Note: "Enrolment record for a trainee on this batch."},
 		{Kind: "attendance", Label: "Attendance record", Note: "Attendance for the training hours the tranche depends on. Per trainee where your scheme reconciles it per trainee."},
+		{Kind: "attendance-first-20-days", Label: "Batch attendance: 70% reached once in the first 20 days", Note: "PMKVY 4.0 tranche 1. NSDC words the first tranche as due when the batch reaches 70% attendance at least once within the first 20 days. Record the AEBAS report you hold."},
+		{Kind: "attendance-mid-course", Label: "Batch attendance: 70% AEBAS once, with 50% of training over", Note: "PMKVY 4.0 tranche 2: the batch has reached 70% AEBAS attendance once and half the training duration is over. Record the AEBAS report you hold."},
 		{Kind: "assessment", Label: "Assessment result", Note: "The assessment agency's result for a trainee or for the batch."},
 		{Kind: "certification", Label: "Certificate issued", Note: "The certificate issued to a trainee who passed."},
 		{Kind: "placement", Label: "Placement proof", Note: "Whatever your scheme accepts as proof of placement — offer letter, appointment letter, salary slip, employer declaration. Check what yours accepts."},
@@ -172,18 +179,83 @@ func DefaultEvidenceCatalogue() []EvidenceKindDef {
 	}
 }
 
-// DefaultProfiles is the starting set of scheme profiles. Every share is zero
-// and unconfirmed on purpose — see the long comment at the top of this file.
+// PMKVY 4.0 Short Term Training tranche split, from the scheme guidelines
+// issued with the Ministry of Education OM dated 22 November 2023, section 4.2
+// (read 29 December 2026 from
+// https://www.psscive.ac.in/storage/uploads/documents/1700810327_OM%20dated%2022.11.2023%20+%20PMKVY%204.0%20guidelines.pdf;
+// tranche 1 wording also from https://nsdcindia.org/products/pradhan-mantri-kaushal-vikas-yojana).
+// Section 4.4 of the same guidelines delinks placement from skilling: there is
+// no placement tranche. The shares are pre-filled with this source but still
+// UNCONFIRMED, so a batch stays DRAFT until the operator checks them against
+// its own sanction order.
+const (
+	PMKVY4ProfileID = "pmkvy4-stt"
+	pmkvy4Source    = "PMKVY 4.0 guidelines (with Ministry of Education OM dated 22.11.2023), section 4.2"
+	pmkvy4From      = "2023-11-22"
+
+	// The name the pre-correction template shipped under. A data file that
+	// still holds a profile with this id AND this name was seeded before the
+	// correction and is told so; renaming it (for an older edition) silences that.
+	legacyPMKVYTemplateID   = "pmkvy-stt-template"
+	legacyPMKVYTemplateName = "PMKVY Short Term Training — tranche template"
+)
+
+// DefaultProfiles is the starting set of scheme profiles. Only the PMKVY 4.0
+// profile carries figures, each with its source and still unconfirmed; the
+// templates carry zero shares on purpose — see the long comment at the top of
+// this file.
 func DefaultProfiles() []SchemeProfile {
 	return []SchemeProfile{
 		{
-			ID:      "pmkvy-stt-template",
-			Name:    "PMKVY Short Term Training — tranche template",
-			Version: "unset: name the PMKVY edition and guideline version your batch runs under",
+			ID:         PMKVY4ProfileID,
+			Name:       "PMKVY 4.0 Short Term Training",
+			Version:    "PMKVY 4.0 (guidelines for FY 2022-26)",
+			Source:     pmkvy4Source + ". Batches sanctioned under another edition follow their own sanction order.",
+			SourceDate: mustDate(pmkvy4From),
+			Note: "Shares pre-filled from the guidelines and NOT yet confirmed: tick each one after checking it against this " +
+				"batch's sanction order. There is no placement tranche in PMKVY 4.0 (section 4.4 delinks placement from skilling). " +
+				"Skill Hubs use the same three tranches. Recognition of Prior Learning is paid differently (80% on assessment " +
+				"results, 20% on the monthly report and certificate handover) and needs its own profile. Check current guidelines: " +
+				"no extension or replacement order for PMKVY 4.0 after FY 2025-26 was found when this was written.",
+			Milestones: []Milestone{
+				{
+					ID: "t1-commencement", Name: "Tranche 1 — commencement of training", Order: 1,
+					ShareBasisPoints: 3000, ShareSource: pmkvy4Source + ": 30% on commencement of training",
+					Basis: BasisEnrolled,
+					Requires: []Requirement{
+						{Kind: "batch-commencement"},
+						{Kind: "trainee-enrolment", PerTrainee: true},
+						{Kind: "attendance-first-20-days", Note: "NSDC's page words tranche 1 as due once the batch reaches 70% attendance at least once within the first 20 days."},
+					},
+					Note: "The guidelines do not state which trainees this tranche is counted on; enrolled is assumed — set it from your sanction order.",
+				},
+				{
+					ID: "t2-mid-course", Name: "Tranche 2 — 70% AEBAS attendance once and 50% of training over", Order: 2,
+					ShareBasisPoints: 3000, ShareSource: pmkvy4Source + ": 30% on the batch achieving 70% AEBAS attendance once and 50% of the training being over",
+					Basis: BasisEnrolled,
+					Requires: []Requirement{
+						{Kind: "attendance-mid-course", Note: "This tool records whether you hold the AEBAS report, not whether the figures in it qualify."},
+					},
+					Note: "The guidelines do not state which trainees this tranche is counted on; enrolled is assumed — set it from your sanction order.",
+				},
+				{
+					ID: "t3-certification", Name: "Tranche 3 — certification (passed candidates only)", Order: 3,
+					ShareBasisPoints: 4000, ShareSource: pmkvy4Source + ": 40% on certification, passed candidates only",
+					Basis: BasisCertified,
+					Requires: []Requirement{
+						{Kind: "assessment", PerTrainee: true},
+						{Kind: "certification", PerTrainee: true},
+					},
+				},
+			},
+		},
+		{
+			ID:      legacyPMKVYTemplateID,
+			Name:    "Earlier PMKVY edition or other scheme — tranche template (with placement)",
+			Version: "unset: name the scheme edition and guideline version your batch runs under",
 			Source:  "Not sourced. Fill every share from the sanction order or Project Implementing Agency agreement for this batch.",
-			Note: "A STRUCTURE ONLY. PMKVY Short Term Training payouts are released against milestones, " +
-				"but the split between them is a scheme parameter that differs by PMKVY edition and by " +
-				"implementing body, and it has changed across editions. This tool ships none of those " +
+			Note: "A STRUCTURE ONLY, for batches sanctioned under an edition or scheme that is NOT PMKVY 4.0 — use the PMKVY 4.0 " +
+				"profile for those. The split between milestones is set by the sanction order. This tool ships none of these " +
 				"percentages. Open each milestone, type in the share from your own sanction order, name the " +
 				"document you took it from, and tick the confirmation. Until you do, every reconciliation " +
 				"for a batch on this profile is stamped DRAFT. Check current guidelines.",
@@ -385,4 +457,104 @@ func slugify(raw string) string {
 		}
 	}
 	return strings.Trim(string(out), "-")
+}
+
+func mustDate(iso string) Date {
+	d, err := ParseDate(iso)
+	if err != nil {
+		panic(err)
+	}
+	return d
+}
+
+// ProfileNotice tells the operator that a profile saved in their file came
+// from a default that was later corrected. It never changes the profile.
+type ProfileNotice struct {
+	ProfileID   string   `json:"profileId"`
+	ProfileName string   `json:"profileName"`
+	Since       Date     `json:"since"`
+	Message     string   `json:"message"`
+	Batches     []string `json:"batches"`  // batch names still on the saved profile
+	CanAdopt    string   `json:"canAdopt"` // id of the default that can be added in one action, or ""
+	AdoptLabel  string   `json:"adoptLabel"`
+}
+
+// ProfileNotices lists the saved profiles that are out of date against the
+// corrected defaults, with the batches that still use them.
+func (r *Register) ProfileNotices() []ProfileNotice {
+	out := []ProfileNotice{}
+	for _, p := range r.Profiles {
+		if p.ID != legacyPMKVYTemplateID || p.Name != legacyPMKVYTemplateName {
+			continue
+		}
+		n := ProfileNotice{
+			ProfileID: p.ID, ProfileName: p.Name, Since: mustDate(pmkvy4From), Batches: []string{},
+			Message: "This saved profile was the tool's earlier PMKVY template. Its milestones (training, certification, placement) " +
+				"are not the PMKVY 4.0 split. Since the PMKVY 4.0 guidelines (OM dated 22.11.2023, section 4.2), Short Term Training " +
+				"pays 30% on commencement, 30% at 70% AEBAS attendance once with 50% of training over, and 40% on certification " +
+				"(passed candidates only), with no placement tranche. Nothing in your file has been changed. Batches sanctioned under " +
+				"PMKVY 4.0 should be moved to the PMKVY 4.0 profile; a batch sanctioned under an earlier edition keeps its own " +
+				"sanction order — rename this profile to say which edition, and this notice goes.",
+		}
+		for _, b := range r.Batches {
+			if b.ProfileID == p.ID {
+				n.Batches = append(n.Batches, b.Name)
+			}
+		}
+		if _, has := r.Profile(PMKVY4ProfileID); !has {
+			n.CanAdopt, n.AdoptLabel = PMKVY4ProfileID, "Add the PMKVY 4.0 profile"
+		}
+		out = append(out, n)
+	}
+	return out
+}
+
+// AddDefaultProfile copies one shipped default profile into the file, with
+// any evidence kinds it needs that the file's catalogue lacks. It refuses to
+// overwrite a profile of the same id, so nothing the operator saved changes.
+func (r *Register) AddDefaultProfile(id string) (SchemeProfile, error) {
+	id = slugify(id)
+	if _, has := r.Profile(id); has {
+		return SchemeProfile{}, fmt.Errorf("this file already has a scheme profile %q; it has not been changed", id)
+	}
+	var def SchemeProfile
+	found := false
+	for _, p := range DefaultProfiles() {
+		if p.ID == id {
+			def, found = p, true
+		}
+	}
+	if !found {
+		return SchemeProfile{}, fmt.Errorf("%q is not one of this tool's default profiles", id)
+	}
+	catalogue := append([]EvidenceKindDef{}, r.Catalogue...)
+	defaults := DefaultEvidenceCatalogue()
+	for _, m := range def.Milestones {
+		for _, req := range m.Requires {
+			if r.KnownKind(req.Kind) || containsKind(catalogue, req.Kind) {
+				continue
+			}
+			for _, k := range defaults {
+				if k.Kind == req.Kind {
+					catalogue = append(catalogue, k)
+				}
+			}
+		}
+	}
+	def.Normalise()
+	if err := def.Validate(catalogue); err != nil {
+		return SchemeProfile{}, err
+	}
+	r.Catalogue = catalogue
+	r.Profiles = append(r.Profiles, def)
+	return def, nil
+}
+
+func containsKind(list []EvidenceKindDef, kind EvidenceKind) bool {
+	for _, k := range list {
+		if k.Kind == kind {
+			return true
+		}
+	}
+	return false
 }

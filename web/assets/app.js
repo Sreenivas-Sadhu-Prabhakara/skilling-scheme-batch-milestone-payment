@@ -125,6 +125,7 @@
         ". It is written with owner-only permissions and replaced atomically, so an interrupted write cannot corrupt what you already had. " +
         payload.notice;
       if (!$("asof").value) { $("asof").value = payload.today; }
+      renderProfileNotices();
       renderBatchPicker();
       renderProfilePicker();
       renderCatalogue();
@@ -132,6 +133,35 @@
       renderBatchForm();
       renderPaymentTrancheSelect();
       renderEvidenceSelects();
+    });
+  }
+
+  /* A saved profile that came from a since-corrected default. The tool never
+     changes it; it names it, the date the rule changed and the batches on it,
+     and offers the corrected profile as one action. */
+  function renderProfileNotices() {
+    var host = $("profile-notices");
+    clear(host);
+    (state.profileNotices || []).forEach(function (n) {
+      var box = text("div", "", "hardnotice");
+      box.setAttribute("role", "status");
+      box.appendChild(text("strong", "Saved scheme profile out of date since " + n.since + ": " + n.profileName));
+      box.appendChild(text("p", n.message));
+      if (n.batches.length) {
+        box.appendChild(text("p", "Batches still on it: " + n.batches.join(", ") + "."));
+      }
+      if (n.canAdopt) {
+        var btn = text("button", n.adoptLabel, "btn");
+        btn.type = "button";
+        btn.addEventListener("click", function () {
+          api("POST", "/api/profile/default?id=" + encodeURIComponent(n.canAdopt)).then(function (saved) {
+            flash("Scheme profile “" + saved.name + "” added. Its shares are pre-filled from the guidelines and still need your tick. Move each PMKVY 4.0 batch to it under Batch.");
+            return reload();
+          }).catch(fail);
+        });
+        box.appendChild(btn);
+      }
+      host.appendChild(box);
     });
   }
 
@@ -773,9 +803,14 @@
     return box;
   }
 
+  var fieldSeq = 0;
   function field(labelText, control, hint) {
     var wrap = text("div", "", "field");
     var label = text("label", labelText);
+    if (control.tagName === "INPUT" || control.tagName === "SELECT") {
+      if (!control.id) { control.id = "msf-" + (++fieldSeq); }
+      label.htmlFor = control.id;
+    }
     if (hint) { label.appendChild(document.createTextNode(" ")); label.appendChild(text("span", hint, "hint")); }
     wrap.appendChild(label);
     if (control.tagName === "SELECT" || control.classList.contains("reqs")) {

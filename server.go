@@ -56,6 +56,7 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("PUT /api/provider", s.handlePutProvider)
 	s.mux.HandleFunc("PUT /api/profile", s.handlePutProfile)
 	s.mux.HandleFunc("DELETE /api/profile", s.handleDeleteProfile)
+	s.mux.HandleFunc("POST /api/profile/default", s.handleAddDefaultProfile)
 	s.mux.HandleFunc("PUT /api/evidence-kind", s.handlePutEvidenceKind)
 	s.mux.HandleFunc("PUT /api/batch", s.handlePutBatch)
 	s.mux.HandleFunc("DELETE /api/batch", s.handleDeleteBatch)
@@ -80,6 +81,8 @@ type stateResponse struct {
 	Batches   []batches.Batch           `json:"batches"`
 	Bases     []basisInfo               `json:"bases"`
 	Notice    string                    `json:"notice"`
+	// ProfileNotices names saved profiles that came from a since-corrected default.
+	ProfileNotices []batches.ProfileNotice `json:"profileNotices"`
 }
 
 type basisInfo struct {
@@ -102,6 +105,7 @@ func (s *Server) handleState(w http.ResponseWriter, r *http.Request) {
 		out.Profiles = append([]batches.SchemeProfile{}, reg.Profiles...)
 		out.Catalogue = append([]batches.EvidenceKindDef{}, reg.Catalogue...)
 		out.Batches = append([]batches.Batch{}, reg.Batches...)
+		out.ProfileNotices = reg.ProfileNotices()
 	})
 	writeJSON(w, http.StatusOK, out)
 }
@@ -346,6 +350,22 @@ func (s *Server) handlePutProfile(w http.ResponseWriter, r *http.Request) {
 	if err := s.store.Write(func(reg *batches.Register) error {
 		var err error
 		saved, err = reg.PutProfile(in)
+		return err
+	}); err != nil {
+		writeError(w, http.StatusBadRequest, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, saved)
+}
+
+// handleAddDefaultProfile copies one shipped default profile into the file.
+// It never overwrites a profile the operator already has.
+func (s *Server) handleAddDefaultProfile(w http.ResponseWriter, r *http.Request) {
+	id := strings.TrimSpace(r.URL.Query().Get("id"))
+	var saved batches.SchemeProfile
+	if err := s.store.Write(func(reg *batches.Register) error {
+		var err error
+		saved, err = reg.AddDefaultProfile(id)
 		return err
 	}); err != nil {
 		writeError(w, http.StatusBadRequest, err)

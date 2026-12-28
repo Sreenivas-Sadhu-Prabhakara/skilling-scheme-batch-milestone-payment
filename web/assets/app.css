@@ -44,11 +44,11 @@
 .problem { border-radius: 8px; padding: 11px 14px; margin: 8px 0; font-size: .86rem; color: var(--ink-2); border: 1px solid var(--line); }
 .problem .sev { font-family: var(--mono); font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; display: block; margin-bottom: 3px; }
 .problem.blocker { background: color-mix(in srgb, var(--bad) 10%, var(--surface)); border-color: color-mix(in srgb, var(--bad) 40%, var(--line)); }
-.problem.blocker .sev { color: var(--bad); }
+.problem.blocker .sev { color: color-mix(in srgb, var(--bad) 80%, var(--ink)); }
 .problem.anomaly { background: color-mix(in srgb, var(--bad) 7%, var(--surface)); border-color: color-mix(in srgb, var(--bad) 30%, var(--line)); }
 .problem.anomaly .sev { color: var(--bad); }
 .problem.warning { background: color-mix(in srgb, var(--warn) 9%, var(--surface)); border-color: color-mix(in srgb, var(--warn) 35%, var(--line)); }
-.problem.warning .sev { color: var(--warn); }
+.problem.warning .sev { color: color-mix(in srgb, var(--warn) 70%, var(--ink)); }
 .problem.clear { background: var(--surface-2); }
 .problem.clear .sev { color: var(--ink-3); }
 
@@ -84,8 +84,8 @@
   background: color-mix(in srgb, var(--warn) 14%, var(--surface)); border-color: color-mix(in srgb, var(--warn) 45%, var(--line)); color: var(--warn); }
 .chip.s-settled { background: color-mix(in srgb, var(--ok) 14%, var(--surface)); border-color: color-mix(in srgb, var(--ok) 45%, var(--line)); color: var(--ok); }
 .chip.s-due { background: color-mix(in srgb, var(--tool) 12%, var(--surface)); border-color: color-mix(in srgb, var(--tool) 35%, var(--line)); color: var(--tool-text); }
-.chip.no { background: color-mix(in srgb, var(--warn) 14%, var(--surface)); border-color: color-mix(in srgb, var(--warn) 45%, var(--line)); color: var(--warn); }
-.chip.yes { background: color-mix(in srgb, var(--ok) 14%, var(--surface)); border-color: color-mix(in srgb, var(--ok) 45%, var(--line)); color: var(--ok); }
+.chip.no { background: color-mix(in srgb, var(--warn) 14%, var(--surface)); border-color: color-mix(in srgb, var(--warn) 45%, var(--line)); color: color-mix(in srgb, var(--warn) 70%, var(--ink)); }
+.chip.yes { background: color-mix(in srgb, var(--ok) 14%, var(--surface)); border-color: color-mix(in srgb, var(--ok) 45%, var(--line)); color: color-mix(in srgb, var(--ok) 70%, var(--ink)); }
 
 /* per-tranche detail */
 .tranche { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin: 10px 0; }

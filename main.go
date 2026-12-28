@@ -20,12 +20,13 @@
 // ever shown as uploaded or approved on a portal, only as what the provider
 // recorded.
 //
-// # It asserts no tranche percentages
+// # It asserts no unsourced tranche percentages
 //
 // Tranche splits and milestone definitions are scheme parameters, not
 // constants: they differ by PMKVY edition and by state mission and they have
-// changed across editions. This tool ships milestone STRUCTURES with every
-// share unset, and asks the operator to type each one in from the sanction
+// changed across editions. Apart from the PMKVY 4.0 Short Term Training split
+// (guidelines section 4.2, shipped unconfirmed), this tool ships milestone
+// STRUCTURES with every share unset, and asks the operator to type each one in from the sanction
 // order or guidelines that govern their own batch. Until a figure is confirmed
 // against a document, every reconciliation that rests on it is stamped DRAFT.
 //

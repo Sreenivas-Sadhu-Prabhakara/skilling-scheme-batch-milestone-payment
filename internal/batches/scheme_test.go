@@ -7,20 +7,20 @@ import (
 
 // The shipped profiles are the single most dangerous thing in this tool: a
 // percentage here that nobody could attribute would look authoritative on a
-// reconciliation sheet. This test is the guard.
-func TestShippedProfilesAssertNoPercentages(t *testing.T) {
+// reconciliation sheet. This test is the guard: a shipped share must name its
+// source, and no shipped share is ever pre-confirmed.
+func TestShippedProfilesAssertNoUnsourcedPercentages(t *testing.T) {
 	for _, p := range DefaultProfiles() {
-		if p.TotalShareBasisPoints() != 0 {
-			t.Fatalf("shipped profile %q asserts tranche shares (%s); this tool ships none",
-				p.ID, FormatBasisPoints(p.TotalShareBasisPoints()))
-		}
 		for _, m := range p.Milestones {
-			if m.ShareBasisPoints != 0 {
-				t.Errorf("shipped milestone %q of %q carries a share", m.Name, p.ID)
+			if m.ShareBasisPoints != 0 && !strings.Contains(m.ShareSource, "section 4.2") {
+				t.Errorf("shipped milestone %q of %q carries a share with no source", m.Name, p.ID)
 			}
 			if m.ShareConfirmed {
 				t.Errorf("shipped milestone %q of %q is pre-confirmed; only the operator confirms a figure", m.Name, p.ID)
 			}
+		}
+		if p.ID != PMKVY4ProfileID && p.TotalShareBasisPoints() != 0 {
+			t.Errorf("template %q carries shares; only the sourced PMKVY 4.0 profile may", p.ID)
 		}
 		if len(p.UnconfirmedShares()) != len(p.Milestones) {
 			t.Errorf("shipped profile %q does not report every share as unconfirmed", p.ID)
@@ -34,6 +34,46 @@ func TestShippedProfilesAssertNoPercentages(t *testing.T) {
 		if err := p.Validate(DefaultEvidenceCatalogue()); err != nil {
 			t.Errorf("shipped profile %q does not validate: %v", p.ID, err)
 		}
+	}
+}
+
+// PMKVY 4.0 STT, guidelines section 4.2: 30% on commencement, 30% at 70% AEBAS
+// attendance once with 50% of training over, 40% on certification of passed
+// candidates. No placement tranche (section 4.4).
+func TestPMKVY4ProfileIsTheGuidelineSplit(t *testing.T) {
+	var p SchemeProfile
+	for _, d := range DefaultProfiles() {
+		if d.ID == PMKVY4ProfileID {
+			p = d
+		}
+	}
+	if len(p.Milestones) != 3 {
+		t.Fatalf("PMKVY 4.0 profile has %d milestones, want 3", len(p.Milestones))
+	}
+	want := []int{3000, 3000, 4000}
+	for i, m := range p.Milestones {
+		if m.ShareBasisPoints != want[i] {
+			t.Errorf("tranche %d share %d, want %d", i+1, m.ShareBasisPoints, want[i])
+		}
+		if m.Basis == BasisPlaced {
+			t.Errorf("tranche %q is paid on placement; PMKVY 4.0 has no placement tranche", m.Name)
+		}
+		for _, req := range m.Requires {
+			if req.Kind == "placement" {
+				t.Errorf("tranche %q asks for placement proof", m.Name)
+			}
+		}
+	}
+	if p.TotalShareBasisPoints() != 10000 {
+		t.Errorf("shares sum to %d", p.TotalShareBasisPoints())
+	}
+	if p.Milestones[2].Basis != BasisCertified {
+		t.Error("tranche 3 must be paid on certified (passed) candidates only")
+	}
+	// the two attendance tranches need different documents, or one record would release both
+	k1, k2 := p.Milestones[0].Requires[2].Kind, p.Milestones[1].Requires[0].Kind
+	if k1 == k2 || k1 == "attendance" || k2 == "attendance" {
+		t.Errorf("attendance kinds for tranche 1 and 2 must be distinct: %q %q", k1, k2)
 	}
 }
 

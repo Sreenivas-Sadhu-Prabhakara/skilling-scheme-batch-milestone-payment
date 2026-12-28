@@ -62,14 +62,15 @@
 
     <h2>The rules it implements</h2>
 
-    <h3>None, and that is the point</h3>
-    <p>This tool asserts <strong>no tranche percentage, no minimum attendance, no placement definition, no timeline and no guideline number</strong>. PMKVY, Skill India and SDMS are real names and they are used as such; every <em>figure</em> is the operator's to enter and to attribute.</p>
+    <h3>One sourced split, everything else yours</h3>
+    <p>The one figure set shipped is the <strong>PMKVY 4.0 Short Term Training</strong> tranche split, from section 4.2 of the published guidelines, pre-filled and still unconfirmed. Beyond that this tool asserts <strong>no tranche percentage, no minimum attendance, no placement definition and no timeline</strong>. PMKVY, Skill India and SDMS are real names and they are used as such; every other <em>figure</em> is the operator's to enter and to attribute.</p>
 
     <table class="breakdown">
       <thead><tr><th>Parameter</th><th>What this tool ships</th><th>Where it comes from</th></tr></thead>
       <tbody>
-        <tr><td>Tranche share (% of the sanctioned cost released at a milestone)</td><td><strong>Nothing.</strong> Unset and unconfirmed.</td><td>Your sanction order, PIA agreement or the scheme guidelines applicable to your batch.</td></tr>
-        <tr><td>Milestone names and ordering</td><td>A <strong>structure</strong> only — training, assessment and certification, placement — editable, renameable, deletable.</td><td>Yours to match to your scheme.</td></tr>
+        <tr><td>PMKVY 4.0 Short Term Training tranches</td><td><strong>30%</strong> on commencement of training; <strong>30%</strong> when the batch has reached 70% AEBAS attendance once and 50% of the training is over; <strong>40%</strong> on certification, passed candidates only. <strong>No placement tranche.</strong> Pre-filled, <strong>unconfirmed</strong> until you tick each one.</td><td><a href="https://www.psscive.ac.in/storage/uploads/documents/1700810327_OM%20dated%2022.11.2023%20+%20PMKVY%204.0%20guidelines.pdf">PMKVY 4.0 guidelines, OM dated 22.11.2023, section 4.2</a>; tranche 1 wording from <a href="https://nsdcindia.org/products/pradhan-mantri-kaushal-vikas-yojana">NSDC</a>. A batch sanctioned under another edition follows its own sanction order.</td></tr>
+        <tr><td>Tranche share for any other scheme or edition</td><td><strong>Nothing.</strong> Unset and unconfirmed.</td><td>Your sanction order, PIA agreement or the scheme guidelines applicable to your batch.</td></tr>
+        <tr><td>Milestone names and ordering</td><td>The PMKVY 4.0 profile, plus two <strong>structures</strong> — an earlier-edition / other-scheme template (training, assessment and certification, placement) and a state-mission template — editable, renameable, deletable.</td><td>Yours to match to your scheme.</td></tr>
         <tr><td>Which evidence a tranche needs</td><td>A starting checklist of ordinary training-centre paperwork, all of it editable.</td><td>Your funder's own requirement list.</td></tr>
         <tr><td>The population a tranche is paid on</td><td>Five choices — sanctioned, enrolled, active, certified, placed — defaulting to none of them silently.</td><td>Your scheme document.</td></tr>
         <tr><td>Sanctioned cost per trainee</td><td><strong>Nothing.</strong> You type it in and name the document.</td><td>Your sanction order.</td></tr>
@@ -77,14 +78,14 @@
       </tbody>
     </table>
 
-    <h3>Why no percentages are shipped</h3>
-    <p>Tranche splits and milestone definitions are <strong>scheme parameters, not constants</strong>. They differ between PMKVY editions, between the centrally sponsored and state-engaged components, between Short Term Training and Recognition of Prior Learning, and between one state skill mission's MIS and the next — and they have been revised across PMKVY editions. A percentage this tool could not attribute to the document governing <em>your</em> batch would look authoritative on a reconciliation sheet and be wrong, and a wrong figure that looks sourced is worse than an empty field somebody has to fill. So the shipped profiles are structures with every share blank, each labelled <strong>check current guidelines</strong>.</p>
+    <h3>Why no other percentages are shipped</h3>
+    <p>Tranche splits and milestone definitions are <strong>scheme parameters, not constants</strong>. They differ between PMKVY editions, between the centrally sponsored and state-engaged components, between Short Term Training and Recognition of Prior Learning, and between one state skill mission's MIS and the next — and they have been revised across PMKVY editions. A percentage this tool could not attribute to the document governing <em>your</em> batch would look authoritative on a reconciliation sheet and be wrong, and a wrong figure that looks sourced is worse than an empty field somebody has to fill. So apart from the sourced PMKVY 4.0 split, the shipped profiles are structures with every share blank, each labelled <strong>check current guidelines</strong>. A data file saved before 29 December 2026 may still hold the earlier PMKVY template with a placement tranche; the tool leaves it as it is, names it on screen with the batches still on it, and offers the PMKVY 4.0 profile in one click.</p>
 
     <h3>An unconfirmed figure is structurally blocking</h3>
     <p>Entering a share is not enough. Each one carries a <em>"I have checked this against the document named above"</em> tick, and so does the sanctioned cost. While any figure a batch rests on is unticked, the reconciliation is stamped <strong>DRAFT</strong> on screen and in the first lines of every sheet it writes, naming which figures are unconfirmed. Nothing from a draft sheet should be submitted anywhere.</p>
 
     <h2>A worked example</h2>
-    <p>A batch of five under a job role, sanctioned cost ₹18,000 a trainee, on a profile the operator filled in from sanction order 2026/14: 30% on training delivered, 50% on assessment and certification, 20% on placement, all three confirmed.</p>
+    <p>A batch of five under a job role, sanctioned cost ₹18,000 a trainee, on a <strong>state skill-mission</strong> profile the operator filled in from that mission's sanction order 2026/14 — made-up figures, and <strong>not PMKVY 4.0</strong>, which has no placement tranche: 30% on training delivered, 50% on assessment and certification, 20% on placement, all three confirmed.</p>
     <p>Three trainees enrolled, none dropped out. The batch commencement record is on file and two of the three have attendance recorded. ₹8,100 arrived against the training tranche.</p>
 <pre tabindex="0">Batch rsa-2026-14 · Retail Sales Associate, Batch 14    FINAL ON THIS TOOL'S FIGURES
 5 sanctioned · 3 enrolled · 0 dropped out · 3 active · 0 certified · 0 placed
@@ -188,8 +189,8 @@ go test ./...</pre>
 
     <details class="assumptions" open>
       <summary>Every figure, and what it is based on</summary>
-      <p><strong>Tranche percentages — none shipped.</strong> See above. The structures are in one file, <code>internal/batches/scheme.go</code>, and nothing anywhere else in the tool hardcodes a percentage or a milestone.</p>
-      <p><strong>Milestone names — training, assessment and certification, placement.</strong> This tool's own plain-language structure, offered as a starting point because an empty profile is harder to start from than a wrong-shaped one. Rename, reorder, add and delete them.</p>
+      <p><strong>Tranche percentages — only the PMKVY 4.0 Short Term Training split, sourced and unconfirmed.</strong> See above. The structures are in one file, <code>internal/batches/scheme.go</code>, and nothing anywhere else in the tool hardcodes a percentage or a milestone.</p>
+      <p><strong>Milestone names.</strong> PMKVY 4.0: commencement, mid-course attendance, certification, as in the guidelines. The other two templates (training, assessment and certification, placement; and the state-mission one) are this tool's own plain-language structure, offered as a starting point because an empty profile is harder to start from than a wrong-shaped one. Rename, reorder, add and delete them.</p>
       <p><strong>The evidence catalogue.</strong> Descriptions of ordinary training-centre paperwork, not a prescribed list from any scheme document. The entry <em>"your own note that you uploaded this to the portal"</em> is exactly that — a note you wrote, which this tool cannot check and never presents as a portal status.</p>
       <p><strong>Per-trainee requirements are checked against the trainees on the roster who have not dropped out.</strong> That is this tool's convention, stated so you can judge it. If your scheme requires a document of a different population, say the certified only, the diagnosis will over-report; the tranche <em>amount</em> is computed on whichever population you chose.</p>
       <p><strong>Sanctioned cost is per trainee.</strong> If your order states a project total, divide it by the sanctioned seat count and check the result against the order before you rely on it — that division is the one place this tool asks you to do arithmetic it cannot see.</p>
